@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: n8n-elvis-new
+    env: docker
+
+    # Closest region to the Philippines (lower latency than Oregon)
+    region: singapore
+
+    plan: starter
+
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    envVars:
+      # Render provides PORT automatically, but n8n needs this
+      - key: N8N_PORT
+        value: "5678"
+
+      # Required so n8n binds correctly on Render
+      - key: N8N_HOST
+        value: "0.0.0.0"
+
+      # Recommended for Render deployments
+      - key: N8N_PROTOCOL
+        value: "https"
+
+      # Prevents websocket & reverse-proxy issues
+      - key: N8N_EDITOR_BASE_URL
+        value: "https://n8n-elvis-new.onrender.com"
+
+      # Required for webhooks to work properly
+      - key: WEBHOOK_URL
+        value: "https://n8n-elvis-new.onrender.com"
+
+      # Security (important even for personal projects)
+      - key: N8N_BASIC_AUTH_ACTIVE
+        value: "true"
+      - key: N8N_BASIC_AUTH_USER
+        value: "admin"
+      - key: N8N_BASIC_AUTH_PASSWORD
+        generateValue: true
+
+      # Performance / stability
+      - key: N8N_RUNNERS_ENABLED
+        value: "true"
+
+    healthCheckPath: /healthz
